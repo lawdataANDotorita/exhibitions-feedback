@@ -135,39 +135,34 @@
     document.title = `${ex.name} — רושם`;
     document.body.classList.add("paper");
 
-    // כל מילה בגודל ובמשקל משלה
-    const looks = [[34, 900], [21, 300], [27, 700], [19, 500], [31, 300], [23, 900], [25, 500]];
-
     app.innerHTML = `
       <section class="sheet">
-        <header class="sheet-head">
-          <p class="kicker">${esc(ex.venue || "תערוכה")}</p>
-          <h1>${esc(ex.name)}</h1>
-        </header>
+        <h1 class="sheet-title">${esc(ex.name)}</h1>
         <form id="resp" novalidate>
           <fieldset class="block">
-            <legend class="label">כמה זה נגע בך</legend>
+            <legend class="label">כמה התערוכה נגעה בך?</legend>
             <div class="nums" role="radiogroup">
               ${RATING_LABELS.map((l, i) => `<label class="num">
                 <input type="radio" name="rating" value="${i + 1}" aria-label="${i + 1} — ${esc(l)}">
                 <span>${i + 1}</span></label>`).join("")}
             </div>
-            <p class="num-word" id="numWord" aria-live="polite">&nbsp;</p>
+            <div class="num-ends" aria-hidden="true"><span>${esc(RATING_LABELS[0])}</span><span>${esc(RATING_LABELS[4])}</span></div>
+            <p class="num-word" id="numWord" aria-live="polite"></p>
           </fieldset>
 
           <fieldset class="block">
-            <legend class="label">במילה אחת</legend>
-            <div class="type-words">${WORDS.map((w, i) => `<label class="tw" style="--s:${looks[i % looks.length][0]}px;--w:${looks[i % looks.length][1]}">
-              <input type="radio" name="wordpick" value="${esc(w)}"><span>${esc(w)}</span></label>`).join('<span class="slash" aria-hidden="true">/</span>')}</div>
-            <label class="own-line"><span>או משלך</span><input name="word" maxlength="40" autocomplete="off" enterkeyhint="next"></label>
+            <legend class="label">מילה אחת שמתארת אותה</legend>
+            <div class="type-words">${WORDS.map((w) => `<label class="tw">
+              <input type="radio" name="wordpick" value="${esc(w)}"><span>${esc(w)}</span></label>`).join("")}</div>
+            <input class="own-line" name="word" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="או מילה משלך" aria-label="מילה משלך">
           </fieldset>
 
           <fieldset class="block">
-            <legend class="question">${esc(ex.question || DEFAULT_Q)}</legend>
+            <legend class="label">${esc(ex.question || DEFAULT_Q)}</legend>
             <textarea name="body" rows="4" maxlength="2000" aria-label="${esc(ex.question || DEFAULT_Q)}"></textarea>
           </fieldset>
 
-          <button class="send-bar" type="submit"><span>שליחה</span><span aria-hidden="true">←</span></button>
+          <button class="send-bar" type="submit"><span>שליחה</span></button>
           <p class="fine">אנונימי. עותק נשמר גם אצלך בטלפון.</p>
         </form>
       </section>`;
@@ -175,7 +170,7 @@
     const form = document.getElementById("resp");
     const numWord = document.getElementById("numWord");
     form.querySelectorAll("[name=rating]").forEach((r) => r.addEventListener("change", () => {
-      numWord.textContent = RATING_LABELS[Number(r.value) - 1];
+      numWord.textContent = "";
       form.querySelector(".nums").classList.remove("missing");
     }));
     form.word.addEventListener("input", () => form.querySelectorAll("[name=wordpick]").forEach((r) => (r.checked = false)));
@@ -203,12 +198,12 @@
         j.unshift({ id: exId, name: ex.name, rating, word, body, at: new Date().toISOString() });
         store.set("my-impressions", j);
         app.innerHTML = `<section class="sheet thanks">
-          <p class="kicker">${esc(ex.name)}</p>
-          <h1>תודה.</h1>
+          <p class="sheet-sub">${esc(ex.name)}</p>
+          <h1 class="sheet-title">תודה</h1>
           ${word ? `<p class="echo">${esc(word)}</p>` : ""}
           ${body ? `<p class="echo-body">${esc(body)}</p>` : ""}
           <p class="fine">ההתרשמות נשלחה, ועותק נשמר ביומן שלך.</p>
-          <a class="send-bar" href="./"><span>ליומן ההתרשמויות שלי</span><span aria-hidden="true">←</span></a>
+          <a class="quiet-link" href="./">ליומן ההתרשמויות שלי</a>
         </section>`;
         window.scrollTo(0, 0);
       } catch (e) {
