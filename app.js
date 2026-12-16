@@ -133,108 +133,86 @@
     catch { return errorView("לא הצלחנו לטעון את התערוכה", "בדקו את החיבור ונסו שוב."); }
     if (!ex) return errorView("התערוכה לא נמצאה", "ייתכן שהקוד שסרקתם ישן או שגוי.");
     document.title = `${ex.name} — רושם`;
-    document.body.classList.add("night");
+    document.body.classList.add("paper");
+
+    // כל מילה בגודל ובמשקל משלה
+    const looks = [[34, 900], [21, 300], [27, 700], [19, 500], [31, 300], [23, 900], [25, 500]];
 
     app.innerHTML = `
-      <section class="exp" id="exp">
-        <div class="spot" aria-hidden="true"></div>
-        <header class="exp-head">
-          <p class="exp-venue">${esc(ex.venue || "רגע לפני שיוצאים")}</p>
+      <section class="sheet">
+        <header class="sheet-head">
+          <p class="kicker">${esc(ex.venue || "תערוכה")}</p>
           <h1>${esc(ex.name)}</h1>
         </header>
         <form id="resp" novalidate>
-          <fieldset class="step" data-step="0">
-            <legend>כמה התערוכה נגעה בך?</legend>
-            <div class="orbs" role="radiogroup">
-              ${RATING_LABELS.map((l, i) => `<label class="orb" style="--i:${i}">
+          <fieldset class="block">
+            <legend class="label">כמה זה נגע בך</legend>
+            <div class="nums" role="radiogroup">
+              ${RATING_LABELS.map((l, i) => `<label class="num">
                 <input type="radio" name="rating" value="${i + 1}" aria-label="${i + 1} — ${esc(l)}">
-                <span></span></label>`).join("")}
+                <span>${i + 1}</span></label>`).join("")}
             </div>
-            <p class="orb-label" id="orbLabel">געו באור</p>
+            <p class="num-word" id="numWord" aria-live="polite">&nbsp;</p>
           </fieldset>
 
-          <fieldset class="step" data-step="1" hidden>
-            <legend>במילה אחת?</legend>
-            <div class="words-pick">${WORDS.map((w, i) => `<label class="wchip" style="--d:${i}">
-              <input type="radio" name="wordpick" value="${esc(w)}"><span>${esc(w)}</span></label>`).join("")}</div>
-            <input class="own" name="word" maxlength="40" placeholder="או מילה משלך…" autocomplete="off" enterkeyhint="next">
-            <div class="exp-nav"><button type="button" class="next" data-go="2">המשך</button></div>
+          <fieldset class="block">
+            <legend class="label">במילה אחת</legend>
+            <div class="type-words">${WORDS.map((w, i) => `<label class="tw" style="--s:${looks[i % looks.length][0]}px;--w:${looks[i % looks.length][1]}">
+              <input type="radio" name="wordpick" value="${esc(w)}"><span>${esc(w)}</span></label>`).join('<span class="slash" aria-hidden="true">/</span>')}</div>
+            <label class="own-line"><span>או משלך</span><input name="word" maxlength="40" autocomplete="off" enterkeyhint="next"></label>
           </fieldset>
 
-          <fieldset class="step" data-step="2" hidden>
-            <legend class="big-q">${esc(ex.question || DEFAULT_Q)}</legend>
-            <textarea name="body" rows="5" maxlength="2000" placeholder="כתבו כאן…"></textarea>
-            <div class="exp-nav"><button type="submit" class="next send">להשאיר את הרושם</button></div>
-            <p class="exp-note">אנונימי. עותק נשמר גם אצלך בטלפון.</p>
+          <fieldset class="block">
+            <legend class="question">${esc(ex.question || DEFAULT_Q)}</legend>
+            <textarea name="body" rows="4" maxlength="2000" aria-label="${esc(ex.question || DEFAULT_Q)}"></textarea>
           </fieldset>
 
-          <div class="exp-foot">
-            <button type="button" class="back" id="back" hidden>→ חזרה</button>
-            <ol class="dots" aria-hidden="true"><li class="on"></li><li></li><li></li></ol>
-          </div>
+          <button class="send-bar" type="submit"><span>שליחה</span><span aria-hidden="true">←</span></button>
+          <p class="fine">אנונימי. עותק נשמר גם אצלך בטלפון.</p>
         </form>
       </section>`;
 
-    const exp = document.getElementById("exp");
     const form = document.getElementById("resp");
-    const steps = [...form.querySelectorAll(".step")];
-    const dots = [...form.querySelectorAll(".dots li")];
-    const back = document.getElementById("back");
-    let cur = 0;
-
-    function go(n) {
-      cur = n;
-      steps.forEach((s, i) => (s.hidden = i !== n));
-      dots.forEach((d, i) => d.classList.toggle("on", i <= n));
-      back.hidden = n === 0;
-      const focusEl = n === 2 ? form.body : null;
-      if (focusEl) setTimeout(() => focusEl.focus(), 350);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    // דירוג: האור מתחזק ומתחמם
+    const numWord = document.getElementById("numWord");
     form.querySelectorAll("[name=rating]").forEach((r) => r.addEventListener("change", () => {
-      const v = Number(r.value);
-      exp.style.setProperty("--lvl", v);
-      document.getElementById("orbLabel").textContent = RATING_LABELS[v - 1];
-      clearTimeout(go.t);
-      go.t = setTimeout(() => go(1), 650);
+      numWord.textContent = RATING_LABELS[Number(r.value) - 1];
+      form.querySelector(".nums").classList.remove("missing");
     }));
     form.word.addEventListener("input", () => form.querySelectorAll("[name=wordpick]").forEach((r) => (r.checked = false)));
-    form.querySelectorAll("[name=wordpick]").forEach((r) => r.addEventListener("change", () => {
-      form.word.value = "";
-      clearTimeout(go.t);
-      go.t = setTimeout(() => go(2), 450);
-    }));
-    form.word.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(2); } });
-    form.querySelector("[data-go='2']").addEventListener("click", () => go(2));
-    back.addEventListener("click", () => go(cur - 1));
+    form.querySelectorAll("[name=wordpick]").forEach((r) => r.addEventListener("change", () => (form.word.value = "")));
+    form.word.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); form.body.focus(); } });
 
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const f = new FormData(form);
       const rating = Number(f.get("rating"));
-      if (!rating) return go(0);
+      if (!rating) {
+        const nums = form.querySelector(".nums");
+        nums.classList.add("missing");
+        numWord.textContent = "בחרו מספר";
+        nums.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
       const word = (f.get("word") || f.get("wordpick") || "").toString().trim();
       const body = (f.get("body") || "").toString().trim();
-      const btn = form.querySelector(".send");
-      btn.disabled = true; btn.textContent = "שולח…";
+      const btn = form.querySelector(".send-bar");
+      btn.disabled = true; btn.firstElementChild.textContent = "שולח…";
       try {
         await rpc("submit_response", { p_exhibition_id: exId, p_rating: rating, p_word: word, p_body: body });
         const j = store.get("my-impressions");
         j.unshift({ id: exId, name: ex.name, rating, word, body, at: new Date().toISOString() });
         store.set("my-impressions", j);
-        exp.classList.add("sent");
-        exp.innerHTML = `<div class="spot" aria-hidden="true"></div>
-          <div class="after">
-            <p class="exp-venue">הרושם שלך נשאר כאן</p>
-            <p class="after-word">${esc(word || "תודה")}</p>
-            ${body ? `<blockquote>${esc(body)}</blockquote>` : ""}
-            <p class="exp-note">נשלח ל„${esc(ex.name)}”, ועותק נשמר ביומן שלך.</p>
-            <a class="next" href="./">ליומן ההתרשמויות שלי</a>
-          </div>`;
+        app.innerHTML = `<section class="sheet thanks">
+          <p class="kicker">${esc(ex.name)}</p>
+          <h1>תודה.</h1>
+          ${word ? `<p class="echo">${esc(word)}</p>` : ""}
+          ${body ? `<p class="echo-body">${esc(body)}</p>` : ""}
+          <p class="fine">ההתרשמות נשלחה, ועותק נשמר ביומן שלך.</p>
+          <a class="send-bar" href="./"><span>ליומן ההתרשמויות שלי</span><span aria-hidden="true">←</span></a>
+        </section>`;
+        window.scrollTo(0, 0);
       } catch (e) {
-        btn.disabled = false; btn.textContent = "להשאיר את הרושם";
+        btn.disabled = false; btn.firstElementChild.textContent = "שליחה";
         toast("השליחה נכשלה, נסו שוב");
       }
     });
