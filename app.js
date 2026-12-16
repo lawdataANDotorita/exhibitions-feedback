@@ -232,7 +232,8 @@
         <div class="card poster" id="poster">
           <p class="poster-name">${esc(ex.name)}</p>
           <div class="qr">${qrSvg(vUrl)}</div>
-          <p class="poster-call">ביציאה, סרקו וספרו לנו<br>מה נשאר איתכם</p>
+          <p class="poster-lead">ביציאה, סרקו וענו:</p>
+          <p class="poster-call">${esc(ex.question || DEFAULT_Q)}</p>
           <p class="poster-sub">בלי אפליקציה, בלי הרשמה, דקה אחת</p>
         </div>
         <div class="card actions">

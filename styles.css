@@ -76,7 +76,8 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .poster-name { font: 700 24px var(--serif); margin: 4px 0 12px; }
 .qr { width: min(100%, 320px); margin: 0 auto; }
 .qr svg { width: 100%; height: auto; display: block; }
-.poster-call { font: 700 22px/1.25 var(--serif); margin: 14px 0 4px; }
+.poster-lead { font-size: 17px; margin: 14px 0 2px; color: #555; }
+.poster-call { font: 700 22px/1.25 var(--serif); margin: 0 0 6px; }
 .poster-sub { color: #555; margin: 0; }
 .actions h3 { margin-top: 1.2em; }
 .linkrow { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
@@ -117,6 +118,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   .poster { border: 0; padding: 0; }
   .poster-name { font-size: 40px; margin-top: 10mm; }
   .qr { width: 130mm; }
-  .poster-call { font-size: 36px; margin-top: 10mm; }
+  .poster-lead { font-size: 22px; margin-top: 10mm; }
+  .poster-call { font-size: 36px; }
   .poster-sub { font-size: 20px; }
 }
